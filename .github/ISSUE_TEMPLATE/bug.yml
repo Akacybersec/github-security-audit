@@ -1,0 +1,46 @@
+name: Bug report
+description: The tool crashed, or a result doesn't match your GitHub settings.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Found a security flaw in the tool itself?** Don't file it here. Use the **Security** tab → **Report a vulnerability**.
+        Remove org names, repo names, member names, emails and tokens before you post anything below.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: For a wrong result, name the check and what GitHub's settings page shows.
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Command you ran (names removed)
+      placeholder: python3 github-security-audit.py <owner> --repo <repo>
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: "python3 --version, gh --version, OS"
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: Your access to the target
+      options: [Owner of a personal account, Organization owner, Organization member, Outside the account or organization (--authorized)]
+    validations:
+      required: true
+  - type: checkboxes
+    id: redacted
+    attributes:
+      label: Before you submit
+      options:
+        - label: I removed names, emails, tokens and report contents.
+          required: true
+        - label: I own the target or have written permission to assess it.
+          required: true

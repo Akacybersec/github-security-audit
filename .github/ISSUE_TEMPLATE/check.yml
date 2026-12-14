@@ -1,0 +1,20 @@
+name: New check or better wording
+description: Suggest a GitHub setting to check, or clearer wording for an existing check.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: setting
+    attributes:
+      label: Which setting, and why does it matter to an attacker?
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Where can it be read?
+      description: The GitHub API endpoint or docs page, and the access it needs. Read-only endpoints only.
+  - type: input
+    id: ref
+    attributes:
+      label: Benchmark reference, if any
+      placeholder: CIS Software Supply Chain, OpenSSF Scorecard or OWASP CI/CD Top 10
