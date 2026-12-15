@@ -506,6 +506,11 @@ def parse_workflow(text):
 SAST = re.compile(r"codeql|semgrep|sonar|snyk|bandit|gosec", re.I)
 
 
+def is_empty(repo):
+    # GitHub reports size 0 for fresh pushes and some repos with commits; only a 409 on commits proves it's empty.
+    return not repo.get("size") and api(f"repos/{repo['full_name']}/commits?per_page=1").status == 409
+
+
 def observed_checks(full, branch, limit=5):
     """Check-run names and status contexts seen on the head commits of recent PRs into branch."""
     prs = api(f"repos/{full}/pulls?state=all&base={branch}&per_page={limit}&sort=updated&direction=desc")
@@ -696,14 +701,19 @@ def repo_checks(org, repo, branches, owners, is_org):
                 "OWASP CICD-SEC-6", f"{S}/actions")
 
     # Security features
-    sa = repo.get("security_and_analysis") or {}
+    sa = repo.get("security_and_analysis")
+    if sa is None and is_admin:  # personal repo lists leave it out; the repo itself shows it to admins
+        sa = (api(f"repos/{full}").data or {}).get("security_and_analysis")
+    sa = sa or {}
 
     def st(k):
         return (sa.get(k) or {}).get("status")
     ss = st("secret_scanning")
     if ss is None:
         add("UNKNOWN", "H", t, "Secret scanning and push protection on", "Catches keys before or after they are pushed.",
-            "CIS SSC 2.3.8 · OWASP CICD-SEC-6", f"{S}/security_analysis", "needs admin on this repo")
+            "CIS SSC 2.3.8 · OWASP CICD-SEC-6", f"{S}/security_analysis",
+            "GitHub shows no setting; private repos need the paid Secret Protection add-on" if is_admin
+            else "needs admin on this repo")
     else:
         pp = st("secret_scanning_push_protection")
         paid = "" if repo.get("visibility") == "public" else \
@@ -1353,7 +1363,7 @@ def main():
         sys.exit(f"Cannot list repos: {repos.msg}")
     # Personal forks are mostly copies of other people's projects; an org's forks can be real, deployed code.
     todo = [r for r in sorted(repos.data, key=lambda x: x["name"].lower())
-            if (is_org or a.forks or not r.get("fork")) and r.get("size") and (not a.repo or r["name"] in a.repo)]
+            if (is_org or a.forks or not r.get("fork")) and (not a.repo or r["name"] in a.repo) and not is_empty(r)]
     done = 0
 
     def one(r):

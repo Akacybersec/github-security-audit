@@ -388,6 +388,16 @@ class AuthorizedUseGate(unittest.TestCase):
         self.assertNotIn("--authorized", msg)
 
 
+class EmptyRepos(unittest.TestCase):
+    def test_size_zero_is_skipped_only_when_github_says_empty(self):
+        repo = {"name": "r", "full_name": "o/r", "size": 0}
+        for resp, empty in ((ok([{"sha": "abc"}]), False), (err(409, "Git Repository is empty."), True), (err(403), False)):
+            with mock.patch.object(audit, "api", fake({"repos/o/r/commits?per_page=1": resp})):
+                self.assertEqual(audit.is_empty(repo), empty)
+        with mock.patch.object(audit, "api", side_effect=AssertionError("no lookup needed")):
+            self.assertFalse(audit.is_empty(dict(repo, size=12)))
+
+
 class BranchRules(unittest.TestCase):
     def test_unprotected_branch(self):
         routes = good_repo()
@@ -456,6 +466,17 @@ class SecurityFeatures(unittest.TestCase):
         self.assertEqual(status(run_repo(good_repo(), security_and_analysis={}), "Secret scanning")[0], "UNKNOWN")
         off = {"secret_scanning": {"status": "enabled"}, "secret_scanning_push_protection": {"status": "disabled"}}
         self.assertEqual(status(run_repo(good_repo(), security_and_analysis=off), "Secret scanning")[0], "FAIL")
+
+    def test_secret_scanning_read_from_the_repo_when_the_list_leaves_it_out(self):
+        routes = good_repo()
+        routes[R] = ok({"security_and_analysis": repo()["security_and_analysis"]})
+        self.assertEqual(status(run_repo(routes, security_and_analysis=None), "Secret scanning")[0], "PASS")
+        s, r = status(run_repo(routes, admin=False, security_and_analysis=None), "Secret scanning")
+        self.assertEqual((s, r["detail"]), ("UNKNOWN", "needs admin on this repo"))
+        # GitHub sends admins no block for private repos without the paid add-on.
+        s, r = status(run_repo(good_repo(), security_and_analysis=None), "Secret scanning")
+        self.assertEqual(s, "UNKNOWN")
+        self.assertIn("Secret Protection", r["detail"])
 
     def test_secret_alert_never_prints_the_secret(self):
         routes = good_repo()
