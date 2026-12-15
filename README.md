@@ -10,9 +10,12 @@ This script reads your GitHub settings and tells you, in plain words, what's exp
 
 ```bash
 gh auth login
-python3 github-security-audit.py <your-username-or-org>
-open github-security-audit-<name>-<date>.html   # macOS; elsewhere, open the file in a browser
+git clone https://github.com/Akacybersec/github-security-audit.git
+cd github-security-audit
+python3 github-security-audit.py your-username-or-org   # replace with yours
 ```
+
+It prints a summary, then the path of the dashboard it saved in the current folder (`github-security-audit-<name>-<date>.html`). Open that file in a browser; on macOS, `open <that path>`.
 
 You need Python 3.9 or newer and the [GitHub CLI](https://cli.github.com) 2.48 or newer. Nothing else is installed. It's tested on macOS, and the tests also run on Linux; Windows is untested.
 
@@ -26,7 +29,13 @@ The script can only see what your login can see. Anything it can't read is marke
 | An organization | An org owner, with `repo` and `read:org` | The whole org. Add `admin:org` and `admin:org_hook` to also read the org's Actions policy, runners, org secrets and webhooks. |
 | An account or org you don't own or belong to | Any login, plus `--authorized`, and only with their written permission | Their public repos only, mostly `UNKNOWN` |
 
-`admin:org` can change settings as well as read them. Add it for a run, then remove it.
+`admin:org` can change settings as well as read them. Add it for a run, then remove it:
+
+```bash
+gh auth refresh -s admin:org,admin:org_hook
+python3 github-security-audit.py my-org
+gh auth refresh -r admin:org,admin:org_hook
+```
 
 For **GitHub Enterprise Server**, set `GH_HOST=your.github.host` first. That hasn't been tested yet. On **Enterprise Cloud**, organizations work as above; enterprise-wide policies aren't checked.
 
@@ -102,6 +111,6 @@ This tool is provided "as is", without warranty of any kind, under the [MIT lice
 
 Ideas, bug reports and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). If you find a security flaw in the tool itself, report it privately as described in [SECURITY.md](SECURITY.md), not in a public issue.
 
-**Status:** early release. Every check is tested against a fake GitHub: a well-set-up account passes, each gap fails, and a setting the token can't read gives `UNKNOWN`. Tested on 2026-11-26 against a real organization as its owner, a public organization as an outsider, and a personal account both as its owner and as an outsider. GitHub Enterprise Server is untested.
+**Status:** early release. Every check is tested against a fake GitHub: a well-set-up account passes, each gap fails, and a setting the token can't read gives `UNKNOWN`. Tested on 2026-11-26 against a real organization as its owner, a public organization as an outsider, and a personal account both as its owner and as an outsider. Rerun on 2026-12-15 from a fresh clone against a personal account and this repo. GitHub Enterprise Server is untested.
 
 MIT licensed: free to use, change and share.

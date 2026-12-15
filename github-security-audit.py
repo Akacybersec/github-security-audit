@@ -1381,7 +1381,8 @@ def main():
     order = {f"repo {r['name']}": i for i, r in enumerate(todo, 1)}
     results.sort(key=lambda r: order.get(r["target"], 0))
     steps = plan(a.owner)
-    path = a.html or f"github-security-audit-{a.owner}-{now:%Y-%m-%d}.html"
+    # Local date, so the file name matches the day the user ran it.
+    path = a.html or f"github-security-audit-{a.owner}-{now.astimezone():%Y-%m-%d}.html"
     changes = compare(old) if old else None
     write_html(path, meta, steps, changes)
     if a.json:
