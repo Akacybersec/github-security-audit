@@ -18,6 +18,8 @@ Thanks for helping people see and close the gaps in their GitHub setup. Bug repo
 3. Run the tests (`python3 -m unittest discover -s tests`; no network needed). For a new check, add tests in `tests/test_checks.py`: the well-set-up fake account must still pass everything, the gap must fail, and a hidden setting must give `UNKNOWN`. Then run the script against an account you own and confirm the result matches what you see in GitHub's settings.
 4. In the pull request, say what you tested it against (for example, "personal account as owner") and paste the relevant output with names removed.
 
+`main` is protected: every change, the maintainer's too, goes through a pull request that must pass `tests`. For pull requests from outside contributors, the tests start once a maintainer approves the run.
+
 ## Reporting a bug
 
 Open an issue with your Python version, `gh --version`, the command you ran, and what you expected. Remove any names, emails, tokens and report contents first.
